@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustVault — Zero-Trust Document Sharing</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-mark">TV</span>
+        <div>
+          <div class="brand-name">TrustVault</div>
+          <div class="brand-sub">Server-Enforced Document Vault</div>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="nav hidden" aria-label="Primary">
+        <button type="button" class="nav-btn active" data-tab="documents">My Documents</button>
+        <button type="button" class="nav-btn" data-tab="audit">Audit Trail</button>
+      </nav>
+
+      <div id="user-controls" class="user-controls hidden">
+        <div class="user-pill">
+          <span id="user-name" class="user-name"></span>
+          <span id="user-role" class="badge"></span>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-ghost">Log Out</button>
+      </div>
+    </header>
+
+    <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+    <!-- Auth Screen -->
+    <main id="auth-view" class="auth-layout">
+      <section class="auth-hero">
+        <div class="pill-tag">Zero-Trust Access Control</div>
+        <h1>Confidential documents that stay private — and provably audited.</h1>
+        <p class="hero-copy">
+          Every document starts strictly private. Permissions are verified on the server on every
+          request, revocations take effect immediately across all links, and every security event
+          is sealed into an append-only hash-chained audit log.
+        </p>
+        <ul class="guarantee-list">
+          <li><strong>G1:</strong> Server-side session &amp; ACL enforcement on every endpoint</li>
+          <li><strong>G2:</strong> Instant revocation across document IDs &amp; share tokens</li>
+          <li><strong>G3:</strong> Strict separation between View-only and Download access</li>
+          <li><strong>G4:</strong> Owner-only sharing, revocation, and deletion</li>
+          <li><strong>G5:</strong> Append-only, SHA-256 hash-chained audit trail</li>
+        </ul>
+      </section>
+
+      <section class="card auth-card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab-login">Log In</button>
+          <button type="button" class="tab-btn" id="tab-signup">Sign Up</button>
+        </div>
+
+        <form id="login-form" class="form-stack">
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="login-email" required autocomplete="email" placeholder="alice@company.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" />
+          </label>
+          <button type="submit" class="btn btn-primary">Log In to Vault</button>
+        </form>
+
+        <form id="signup-form" class="form-stack hidden">
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="signup-name" required minlength="2" maxlength="100" placeholder="Alice Sharma" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="signup-email" required autocomplete="email" placeholder="alice@company.com" />
+          </label>
+          <label class="field">
+            <span>Password (min 8 chars)</span>
+            <input type="password" id="signup-password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" />
+          </label>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Authenticated Workspace -->
+    <main id="workspace-view" class="workspace hidden">
+      <!-- Deep link banner / card if opened /documents/:id or /share/:token -->
+      <section id="deeplink-panel" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h2 id="deeplink-title">Shared Document</h2>
+            <p id="deeplink-meta" class="muted"></p>
+          </div>
+          <button type="button" id="deeplink-close" class="btn btn-ghost">Back to My Documents</button>
+        </div>
+        <div id="deeplink-body"></div>
+      </section>
+
+      <!-- Documents Tab -->
+      <section id="tab-documents-panel" class="stack-lg">
+        <div class="card upload-card">
+          <div class="section-head">
+            <div>
+              <h2>Upload Confidential Document</h2>
+              <p class="muted">Files are private by default until you explicitly share them (max 10 MB).</p>
+            </div>
+          </div>
+          <form id="upload-form" class="upload-row">
+            <input type="text" id="upload-title" maxlength="150" placeholder="Optional document title (defaults to filename)" />
+            <input type="file" id="upload-file" required />
+            <button type="submit" class="btn btn-primary">Upload Private File</button>
+          </form>
+        </div>
+
+        <div class="grid-two">
+          <section class="card">
+            <div class="section-head">
+              <h2>Owned by Me</h2>
+              <button type="button" id="refresh-docs-btn" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+            <div id="owned-list" class="doc-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <h2>Shared with Me</h2>
+              <span class="muted text-sm">Permissions enforced server-side</span>
+            </div>
+            <div id="shared-list" class="doc-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Audit Trail Tab -->
+      <section id="tab-audit-panel" class="card hidden">
+        <div class="section-head wrap">
+          <div>
+            <h2>Append-Only Audit Trail</h2>
+            <p class="muted">Immutable, hash-chained record of logins, uploads, shares, views, downloads, revocations, and denials.</p>
+          </div>
+          <div class="audit-actions">
+            <span id="chain-status-badge" class="badge">Unchecked</span>
+            <button type="button" id="verify-chain-btn" class="btn btn-secondary btn-sm">Verify Hash Chain</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <select id="audit-doc-filter">
+            <option value="">All My Documents &amp; Auth Events</option>
+          </select>
+          <select id="audit-action-filter">
+            <option value="">All Actions</option>
+            <option value="upload">upload</option>
+            <option value="share">share</option>
+            <option value="revoke">revoke</option>
+            <option value="view">view</option>
+            <option value="download">download</option>
+            <option value="delete">delete</option>
+            <option value="login">login</option>
+            <option value="signup">signup</option>
+            <option value="logout">logout</option>
+            <option value="login_failed">login_failed</option>
+            <option value="access_denied">access_denied</option>
+          </select>
+          <button type="button" id="refresh-audit-btn" class="btn btn-ghost btn-sm">Refresh Log</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>When (UTC)</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Document</th>
+                <th>Target / Details</th>
+                <th>Row Hash</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Share Management Modal -->
+    <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="section-head">
+          <div>
+            <h3>Manage Access</h3>
+            <p id="share-modal-doc-title" class="muted"></p>
+          </div>
+          <button type="button" id="close-share-modal" class="btn btn-ghost btn-sm">Close</button>
+        </div>
+
+        <form id="share-form" class="share-form">
+          <input type="email" id="share-email" required placeholder="colleague@company.com" />
+          <select id="share-permission">
+            <option value="view">View Only</option>
+            <option value="download">View &amp; Download</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Grant Access</button>
+        </form>
+
+        <h4>Active Shares</h4>
+        <div id="share-list" class="share-list"></div>
+      </div>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div id="viewer-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="section-head">
+          <div>
+            <h3 id="viewer-title">Document Preview</h3>
+            <p id="viewer-meta" class="muted"></p>
+          </div>
+          <div class="row-gap">
+            <button type="button" id="viewer-download-btn" class="btn btn-primary btn-sm hidden">Download</button>
+            <button type="button" id="close-viewer-modal" class="btn btn-ghost btn-sm">Close</button>
+          </div>
+        </div>
+        <div id="viewer-content" class="viewer-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
