@@ -58,7 +58,7 @@ CREATE INDEX IF NOT EXISTS idx_document_shares_doc_id ON document_shares(documen
 CREATE INDEX IF NOT EXISTS idx_document_shares_token ON document_shares(share_token);
 
 CREATE TABLE IF NOT EXISTS audit_logs (
-  seq INTEGER PRIMARY KEY,
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
   id TEXT NOT NULL UNIQUE,
   actor_id TEXT,
   actor_email TEXT NOT NULL,
