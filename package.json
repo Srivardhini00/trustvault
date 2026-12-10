@@ -1,0 +1,25 @@
+{
+  "name": "trustvault",
+  "version": "1.0.0",
+  "description": "TrustVault — Zero-trust server-enforced document sharing with immediate revocation and tamper-evident audit trail",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "test": "node --test tests/*.test.js",
+    "seed:admin": "node src/scripts/seed-admin.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.5.0",
+    "pg": "^8.13.3",
+    "zod": "^4.6.7"
+  }
+}
