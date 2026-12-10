@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { createDatabase } from '../db/index.js';
 import { runMigrations } from '../db/migrate.js';
-import { hashPassword } from '../security/password.js';
+import { hashPassword } from '../security/crypto.js';
 
 const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD || '';
