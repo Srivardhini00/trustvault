@@ -1,6 +1,7 @@
 # TrustVault
 
 Zero-trust, server-enforced confidential document sharing with immediate revocation and a tamper-evident, append-only audit trail.
+
 Live Demo: https://trustvault-dloc.onrender.com
 
 ## Security Guarantees
