@@ -44,3 +44,5 @@ npm test
 ## Documentation
 - [`THREATS.md`](THREATS.md) — Attack surface analysis and automated test proofs
 - [`PROMPTS.md`](PROMPTS.md) — Engineering & AI prompt decision log
+## Project Screenshots
+[View TrustVault Screenshots (PDF)](Screenshots.pdf)
