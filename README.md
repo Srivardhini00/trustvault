@@ -1,6 +1,7 @@
 # TrustVault
 
 Zero-trust, server-enforced confidential document sharing with immediate revocation and a tamper-evident, append-only audit trail.
+Live Demo: https://trustvault-dloc.onrender.com
 
 ## Security Guarantees
 - **G1 — Server-side authorization**: Every API route authenticates via server-side DB-backed `HttpOnly` cookie sessions (`scrypt` password hashes) and checks ownership / active `document_shares` on every request. Documents are private by default; uploaded bytes are stored in PostgreSQL `BYTEA` (or SQLite `BLOB`), never in a static web directory.
